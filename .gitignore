@@ -1,2 +1,5 @@
 /.idea
 /vendor
+/docs/node_modules
+/docs/site
+/docs/.astro

@@ -42,7 +42,7 @@ final class RuntimeInjectorTest extends TestCase
         );
     }
 
-    public function testCanTestReturnsFalseWhenNotIntrospectable()
+    public function testCanTestReturnsFalseWhenNotIntrospectable(): void
     {
         $className = 'SomeClass';
         $injector = $this->creatInjector();
@@ -60,11 +60,17 @@ final class RuntimeInjectorTest extends TestCase
         self::assertFalse($injector->canCreate($className));
     }
 
+    /**
+     * @param class-string $name
+     */
     private static function createConstructableClass(string $name): ConstructableClass
     {
         return new ConstructableClass($name, new ParameterList($name));
     }
 
+    /**
+     * @param class-string $name
+     */
     private static function createAbstractClass(string $name): ClassDefinition
     {
         return new ClassDefinition($name, new ParameterList($name));

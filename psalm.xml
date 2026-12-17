@@ -17,5 +17,11 @@
 
     <issueHandlers>
         <RiskyTruthyFalsyComparison errorLevel="info" />
+
+        <PropertyNotSetInConstructor>
+            <errorLevel type="suppress">
+                <file name="test/**Test.php" />
+            </errorLevel>
+        </PropertyNotSetInConstructor>
     </issueHandlers>
 </psalm>

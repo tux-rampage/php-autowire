@@ -24,7 +24,7 @@ use TuxRampage\Autowire\Resolver\ProvidesContainerValidator;
 final readonly class Factory
 {
     public function __construct(
-        public Configuration $config,
+        public Configuration $config = new Configuration(),
         private IntrospectionStrategy|null $introspection = null,
     ) {
     }

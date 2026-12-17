@@ -23,8 +23,8 @@ final readonly class Configuration
      * @param ReadonlyMap<string> $preferences
      */
     public function __construct(
-        private ReadonlyMap $types,
-        public ReadonlyMap $preferences,
+        private ReadonlyMap $types = new ReadonlyMap([]),
+        public ReadonlyMap $preferences = new ReadonlyMap([]),
     )
     {}
 

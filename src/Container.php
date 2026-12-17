@@ -3,33 +3,34 @@ declare(strict_types=1);
 
 namespace TuxRampage\Autowire;
 
+use LogicException;
 use Override;
 use Psr\Container\ContainerInterface;
 use TuxRampage\Autowire\Container\ArrayInstanceMap;
 use TuxRampage\Autowire\Container\InstanceMap;
-
 use function array_any;
 use function is_array;
+use function sprintf;
 
 /**
  * Provides a simple autowiring container
  */
-final readonly class Container implements ContainerInterface
+final class Container implements ContainerInterface, Resolver\ProvidesContainerValidator
 {
-    private InstanceMap $instances;
+    private readonly InstanceMap $instances;
 
     /**
      * @param array<string, mixed>|InstanceMap $instances
      */
     public function __construct(
-        private Injector $injector,
-        private ContainerInterface|null $delegate = null,
+        private Injector|null $injector = null,
+        private readonly ContainerInterface|null $delegate = null,
         array|InstanceMap $instances = [],
     ) {
         $instanceMap = $instances instanceof InstanceMap ? $instances : new ArrayInstanceMap($instances);
         $defaults = [
-            Injector::class => $this->injector,
-            RuntimeInjector::class => $this->injector,
+            Injector::class => $injector,
+            $injector::class => $injector,
             ContainerInterface::class => $this,
             self::class => $this,
         ];
@@ -38,6 +39,12 @@ final readonly class Container implements ContainerInterface
         $this->instances = $addDefaults
             ? $instanceMap->withItems($defaults, false)
             : $instanceMap;
+    }
+
+    #[Override]
+    public function getContainerValidator(): Resolver\ContainerValidator
+    {
+        return new Resolver\DelegateContainerValidator($this->delegate);
     }
 
     /**
@@ -62,9 +69,9 @@ final readonly class Container implements ContainerInterface
         ]);
     }
 
-    public function usesInjector(Injector $injector): bool
+    public function setInjector(Injector $injector): void
     {
-        return $this->injector === $injector;
+        $this->injector = $injector;
     }
 
     #[Override]
@@ -72,7 +79,7 @@ final readonly class Container implements ContainerInterface
     {
         return $this->instances->has($id)
             || $this->delegate?->has($id)
-            || $this->injector->canCreate($id);
+            || $this->injector?->canCreate($id);
     }
 
     #[Override]
@@ -84,6 +91,10 @@ final readonly class Container implements ContainerInterface
 
         if ($this->delegate?->has($id)) {
             return $this->delegate->get($id);
+        }
+
+        if (!$this->injector) {
+            throw new LogicException(sprintf('Cannot create instance %s without an injector', $id));
         }
 
         $instance = $this->injector->createInstance($id);

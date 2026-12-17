@@ -8,6 +8,7 @@ use Override;
 use Psr\Container\ContainerInterface;
 use TuxRampage\Autowire\Container\InstanceMap;
 use TuxRampage\Autowire\Introspection\IntrospectionStrategy;
+use TuxRampage\Autowire\Resolver\ProvidesContainerValidator;
 use TuxRampage\Autowire\Resolver\DependencyResolver;
 
 use function array_map;
@@ -19,31 +20,14 @@ use function class_exists;
  */
 final class RuntimeInjector implements Injector
 {
+    private ContainerInterface $container;
+
     public function __construct(
         private readonly IntrospectionStrategy $introspection,
         private readonly DependencyResolver $resolver,
-        private ContainerInterface $container,
+        ContainerInterface|null $container = null,
     ) {
-    }
-
-    /**
-     * @api
-     * @param ContainerInterface|null $container
-     * @param array<string, mixed>|InstanceMap $instances
-     * @return ContainerInterface
-     */
-    public function decorateContainer(ContainerInterface|null $container = null, array|InstanceMap $instances = []): ContainerInterface
-    {
-        $container ??= $this->container;
-
-        if ($container instanceof Container && $container->usesInjector($this)) {
-            $decorated = $instances ? $container->withInstances($instances) : $container;
-        } else {
-            $decorated = new Container($this, $container, $instances);
-        }
-
-        $this->container = $decorated;
-        return $decorated;
+        $this->container = $container ?? new Container($this);
     }
 
     #[Override]
